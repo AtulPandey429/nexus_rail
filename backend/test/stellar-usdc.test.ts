@@ -92,7 +92,7 @@ describe('Suite: Native Stellar USDC Stablecoin Settlement Rail (FEAT-03)', () =
     assert.equal(op.amount, '49.9900000');
     assert.equal(op.asset.code, 'USDC');
     assert.equal(op.asset.issuer, CIRCLE_USDC_TESTNET_ISSUER);
-    assert.equal(tx.memo.value.toString('utf8'), memo);
+    assert.equal(Buffer.from(tx.memo.value).toString('utf8'), memo);
   });
 
   it('POST /api/v1/checkout/stellar-usdc/create-invoice creates order invoice with 1:1 USDC rate', async () => {

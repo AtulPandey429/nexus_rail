@@ -1,5 +1,7 @@
 # ⚠️ NexusRail — Known Limitations, Gaps & Architectural Trade-Offs
 
+> **Superseded for planning:** Use [`FULL_AUDIT_GAP_ANALYSIS_AND_PHASE_PLAN.md`](./FULL_AUDIT_GAP_ANALYSIS_AND_PHASE_PLAN.md) as the authoritative gap backlog and phase plan. This file is retained for historical context; several paths (`apps/api`, Socket.io-as-primary, Supabase guide) are outdated relative to the current `backend/` / `frontend/` tree.
+
 **Audit Date:** October 2026  
 **Auditor:** Senior Software Engineer & Code Auditor  
 

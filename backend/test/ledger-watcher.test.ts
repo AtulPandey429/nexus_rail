@@ -2,10 +2,12 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { LedgerWatcherWorker } from '../src/workers/ledgerWatcher.js';
 import { stellarProvider, xrplProvider } from '../src/services/crypto/index.js';
+import { MongoService } from '../src/services/mongo.js';
 
 describe('Suite: Active Ledger Watcher & Reconciler', () => {
   after(async () => {
     await xrplProvider.disconnect();
+    await MongoService.close();
   });
 
   test('Worker initializes, starts and stops cleanly without unhandled intervals', () => {

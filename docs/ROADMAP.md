@@ -1,5 +1,7 @@
 # 🗺️ NexusRail — Prioritized Improvement Roadmap
 
+> **Superseded for planning:** Use [`FULL_AUDIT_GAP_ANALYSIS_AND_PHASE_PLAN.md`](./FULL_AUDIT_GAP_ANALYSIS_AND_PHASE_PLAN.md) as the authoritative Phase 0–6 implementation backlog. This roadmap still references legacy `apps/api` / `apps/web` paths and treats Socket.io as mandatory P0 even though checkout already uses SSE.
+
 **Status:** Proposed Architecture & Recommendations (Not Implemented)  
 **Basis of Recommendations:** Gaps, stubbed modules, and technical risks identified during codebase audit.
 

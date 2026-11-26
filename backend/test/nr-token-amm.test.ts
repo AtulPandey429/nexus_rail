@@ -83,7 +83,7 @@ describe('Suite: Module 1 — $NR Native Token & Constant-Product AMM', () => {
 
       if (poolSnapshotBefore) {
         const { _id, ...rest } = poolSnapshotBefore;
-        await poolCol.updateOne({ symbol: 'NR' }, { $set: rest });
+        await poolCol.updateOne({ symbol: 'NXL' }, { $set: rest });
       }
     } catch {}
     await MongoService.close();
@@ -98,7 +98,7 @@ describe('Suite: Module 1 — $NR Native Token & Constant-Product AMM', () => {
     const json: any = await res.json();
     assert.equal(res.status, 200);
     assert.equal(json.success, true);
-    assert.equal(json.data.symbol, 'NR');
+    assert.equal(json.data.symbol, 'NXL');
     assert.ok(json.data.spotPriceUsd > 0);
     assert.ok(Array.isArray(json.data.history));
   });
@@ -150,7 +150,7 @@ describe('Suite: Module 1 — $NR Native Token & Constant-Product AMM', () => {
     const stats = await NrTokenService.getPoolStats();
     // Credit user with plenty of NR (500 NR)
     const initialNrMicro = 500 * NR_MICRO_SCALE;
-    await walletService.creditBalance(testUserId, initialNrMicro, 'NR', `${testRefPrefix}-SEED`);
+    await walletService.creditBalance(testUserId, initialNrMicro, 'NXL', `${testRefPrefix}-SEED`);
 
     const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
     const now = new Date().toISOString();
@@ -185,7 +185,7 @@ describe('Suite: Module 1 — $NR Native Token & Constant-Product AMM', () => {
 
     const expectedPaidMicro = Math.max(1, Math.round(((90) / stats.spotPriceUsd) * NR_MICRO_SCALE));
     const balAfter = await walletService.getBalance(testUserId);
-    assert.ok(Math.abs(balAfter.NR - (initialNrMicro - expectedPaidMicro)) <= 5, 'NR balance must reflect discounted debit');
+    assert.ok(Math.abs((balAfter.NXL ?? balAfter.NR) - (initialNrMicro - expectedPaidMicro)) <= 5, 'NXL balance must reflect discounted debit');
 
     // T1.7: Replay guard must reject second payment on already PAID order
     const replayRes = await fetch(`${baseUrl}/api/v1/checkout/nr/pay`, {

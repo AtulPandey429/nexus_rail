@@ -28,14 +28,15 @@ NexusRail is an enterprise-grade multi-rail commerce platform combining native W
 
 | Document | Purpose |
 | :--- | :--- |
+| [**`docs/FULL_AUDIT_GAP_ANALYSIS_AND_PHASE_PLAN.md`**](./docs/FULL_AUDIT_GAP_ANALYSIS_AND_PHASE_PLAN.md) | **Authoritative** code-verified audit, gap catalog (SEC/API/FE/INF), fixes, and Phase 0–6 implementation plan. |
 | [**`docs/PROJECT_OVERVIEW.md`**](./docs/PROJECT_OVERVIEW.md) | High-level project purpose, value propositions, and verified capabilities. |
 | [**`docs/ARCHITECTURE.md`**](./docs/ARCHITECTURE.md) | System topology, request lifecycle, multi-chain provider patterns, and diagrams. |
 | [**`docs/API_REFERENCE.md`**](./docs/API_REFERENCE.md) | Complete reference for all verified endpoints, request bodies, and responses. |
 | [**`docs/DATA_SOURCES.md`**](./docs/DATA_SOURCES.md) | Inventory of databases, blockchains, APIs, caching mechanisms, and data flows. |
 | [**`docs/CONFIGURATION.md`**](./docs/CONFIGURATION.md) | Environment variable definitions, deployment profiles, and defaults. |
 | [**`docs/TESTING_AND_OPERATIONS.md`**](./docs/TESTING_AND_OPERATIONS.md) | Test suites, commands, 33/33 test verification results, and operational runbooks. |
-| [**`docs/KNOWN_LIMITATIONS.md`**](./docs/KNOWN_LIMITATIONS.md) | Catalog of stubbed routes (HTTP 501), in-memory fallbacks, and known constraints. |
-| [**`docs/ROADMAP.md`**](./docs/ROADMAP.md) | Prioritized (P0–P3) technical improvement proposals with implementation outlines. |
+| [**`docs/KNOWN_LIMITATIONS.md`**](./docs/KNOWN_LIMITATIONS.md) | Historical limitations catalog (partially stale — prefer the full audit above). |
+| [**`docs/ROADMAP.md`**](./docs/ROADMAP.md) | Historical P0–P3 proposals (paths outdated — prefer the full audit above). |
 | [**`docs/SOURCE_OF_TRUTH.md`**](./docs/SOURCE_OF_TRUTH.md) | Strict claim-to-code audit mapping verifying real vs planned features. |
 | [**`openapi.yaml`**](./openapi.yaml) | Valid OpenAPI 3.0.3 specification for the REST API. |
 
