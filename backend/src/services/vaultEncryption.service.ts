@@ -36,7 +36,14 @@ export class VaultEncryptionService {
    * Derives a cryptographically strong 32-byte key from JWT_SECRET or custom master key.
    */
   private static getDerivedKey(): Buffer {
-    const master = process.env.ENCRYPTION_MASTER_KEY || env.JWT_SECRET || 'nexusrail_default_fallback_crypto_master_key_2026';
+    const master =
+      process.env.VAULT_ENCRYPTION_KEY ||
+      process.env.ENCRYPTION_MASTER_KEY ||
+      env.JWT_SECRET ||
+      (env.NODE_ENV === 'production' ? '' : 'nexusrail_default_fallback_crypto_master_key_2026');
+    if (!master) {
+      throw new Error('VAULT_ENCRYPTION_KEY (or ENCRYPTION_MASTER_KEY) is required in production');
+    }
     return crypto.createHash('sha256').update(master).digest();
   }
 

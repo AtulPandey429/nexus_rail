@@ -84,6 +84,10 @@ const envSchema = z.object({
 
 export const env = envSchema.parse(process.env);
 
+if (env.NODE_ENV === 'production' && env.JWT_SECRET === 'nexusrail_development_jwt_secret_ephemeral_key_32chars') {
+  throw new Error('FATAL: Refusing to boot in production with default development JWT_SECRET');
+}
+
 export function requiredEnv(name: keyof typeof env): string {
   const value = env[name];
   if (typeof value !== 'string' || value.trim() === '') {

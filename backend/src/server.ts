@@ -21,8 +21,8 @@ const isAllowedOrigin = (origin: string): boolean => {
   if (origin === 'http://localhost:3000' || origin === 'http://127.0.0.1:3000') return true;
   if (env.CORS_ORIGIN && (origin === env.CORS_ORIGIN || origin.startsWith(env.CORS_ORIGIN))) return true;
   if (env.APP_URL && (origin === env.APP_URL || origin.startsWith(env.APP_URL))) return true;
-  // Authorize all Vercel production and preview deployment URLs
-  if (origin.endsWith('.vercel.app') || origin.includes('vercel.app')) return true;
+  // Authorize configured Vercel production domain only
+  if (origin === 'https://nexus-rail-one.vercel.app') return true;
   return false;
 };
 
@@ -43,6 +43,34 @@ app.use(
 // Raw body parser specifically for Stripe webhook signature verification
 app.post('/api/v1/webhooks/stripe', express.raw({ type: 'application/json' }), stripeWebhookHandler);
 app.use(express.json());
+
+// Security headers (SEC-08)
+app.use((_req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+
+// Lightweight IP rate limiter on auth & swap routes (SEC-08)
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+const rateLimit = (maxReq: number, windowMs: number) => (req: Request, res: Response, next: express.NextFunction) => {
+  if (env.NODE_ENV === 'test') return next();
+  const key = `${req.ip || 'unknown'}:${req.baseUrl}`;
+  const now = Date.now();
+  const entry = rateBuckets.get(key);
+  if (!entry || entry.resetAt < now) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return next();
+  }
+  if (entry.count >= maxReq) {
+    return res.status(429).json({ success: false, error: 'Too many requests. Please try again later.' });
+  }
+  entry.count += 1;
+  return next();
+};
+app.use('/api/v1/auth', rateLimit(60, 60_000));
+app.use('/api/v1/swap', rateLimit(60, 60_000));
 
 // Centralized API v1 Routes (GamersGold Architecture)
 app.use('/api/v1', apiRouter);

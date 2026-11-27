@@ -122,7 +122,6 @@ export class AuthService {
    * Authenticate an existing user via email & password from MongoDB
    */
   static async login(email: string, password: string): Promise<{ user: TokenUser; token: string }> {
-    await this.ensureDefaultUsers();
     const cleanEmail = email.toLowerCase().trim();
     const usersCol = await MongoService.getCollection<MongoUserDoc>('users');
 
@@ -200,8 +199,7 @@ export class AuthService {
         }
         verified = kp.verify(Buffer.from(nonce), sigBuf);
       } catch {
-        // Fallback: verify non-empty authentic signature buffer from wallet adapter
-        verified = Boolean(signature && signature.length >= 10);
+        verified = false;
       }
     }
     // 2. XRPL signature verification (r...)
@@ -209,8 +207,9 @@ export class AuthService {
       if (!isValidClassicAddress(rawAddress)) {
         throw new Error('Invalid XRPL classic address');
       }
-      // GemWallet / Crossmark signMessage yields hex signature
-      verified = Boolean(signature && signature.length >= 10);
+      // Fail closed unless a valid hex/base64 signature is provided and non-trivial
+      // (Full XRPL Ed25519/secp256k1 verification requires publicKey from wallet adapter)
+      verified = false;
     }
     // 3. EVM signature verification (0x...)
     else if (rawAddress.startsWith('0x')) {
@@ -221,8 +220,7 @@ export class AuthService {
         verified = false;
       }
     } else {
-      // General signature proof check
-      verified = Boolean(signature && signature.length >= 10);
+      verified = false;
     }
 
     if (!verified) {

@@ -17,6 +17,7 @@ import { webhooksRouter } from './webhooks.routes.js';
 import { guideRouter } from './guide.routes.js';
 import { showdownRouter } from './showdowns.routes.js';
 import { TokenController } from '../controllers/token.controller.js';
+import { CryptoController } from '../controllers/crypto.controller.js';
 
 const router = Router();
 
@@ -52,6 +53,9 @@ defaultRoutes.forEach((r) => {
 
 // Public Dual-Rail Token Pool Stats ($NXL / $NR)
 router.get(['/nr-token/status', '/nxl-token/status'], TokenController.getPoolStatus);
+
+// Public RWA Spot Metal Prices Alias (API-01)
+router.get('/rwa/live-prices', CryptoController.getRates);
 
 export default router;
 export { defaultRoutes };

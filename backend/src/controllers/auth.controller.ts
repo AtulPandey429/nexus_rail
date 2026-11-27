@@ -5,6 +5,7 @@ import { signToken } from '../services/jwt.js';
 import { LoginWithEmailSchema, Web3AuthChallengeSchema, Web3VerifySignatureSchema } from '../types/index.js';
 import { AuthenticatedRequest } from '../middleware/auth.js';
 import { MongoService, MongoUserDoc } from '../services/mongo.js';
+import { env } from '../config/env.js';
 
 export class AuthController {
   /**
@@ -93,6 +94,13 @@ export class AuthController {
    * POST /api/v1/auth/wallet-login
    */
   static async walletLogin(req: Request, res: Response): Promise<void> {
+    if (env.NODE_ENV === 'production') {
+      res.status(403).json({
+        success: false,
+        error: 'Unsigned wallet login is disabled in production. Use /api/v1/auth/nonce and /api/v1/auth/verify-signature.',
+      });
+      return;
+    }
     const walletAddress = String(req.body?.walletAddress || '').trim();
     const walletName = String(req.body?.walletName || 'Wallet').trim();
     const rawChain = String(req.body?.chain || '').toLowerCase();
@@ -198,6 +206,13 @@ export class AuthController {
    * POST /api/v1/auth/manual-wallet
    */
   static async manualWallet(req: Request, res: Response): Promise<void> {
+    if (env.NODE_ENV === 'production') {
+      res.status(403).json({
+        success: false,
+        error: 'Unsigned manual wallet login is disabled in production. Use /api/v1/auth/nonce and /api/v1/auth/verify-signature.',
+      });
+      return;
+    }
     const rawAddress = String(req.body?.address || '').trim();
     const rawChain = String(req.body?.chain || '').toLowerCase().trim();
 
@@ -335,41 +350,58 @@ export class AuthController {
   static async googleLogin(req: Request, res: Response): Promise<void> {
     try {
       const credential = req.body?.credential;
-      let email = String(req.body?.email || '').toLowerCase().trim();
-      let name = String(req.body?.name || '').trim();
-      let googleId = String(req.body?.googleId || '').trim();
-
-      if (credential && typeof credential === 'string') {
-        try {
-          const parts = credential.split('.');
-          if (parts.length === 3) {
-            const payload = JSON.parse(Buffer.from(parts[1], 'base64url').toString('utf8'));
-            if (payload.email) email = String(payload.email).toLowerCase().trim();
-            if (payload.name) name = String(payload.name).trim();
-            if (payload.sub) googleId = String(payload.sub).trim();
-          }
-        } catch {
-          // quiet fallback
-        }
+      if (!credential || typeof credential !== 'string') {
+        res.status(400).json({ success: false, error: 'Google ID token credential is required' });
+        return;
       }
 
-      if (!email) {
-        res.status(400).json({ success: false, error: 'Valid Google email is required' });
+      const verifyRes = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`);
+      if (!verifyRes.ok) {
+        res.status(401).json({ success: false, error: 'Invalid or expired Google credential' });
+        return;
+      }
+
+      const payload: any = await verifyRes.json();
+      const email = String(payload?.email || '').toLowerCase().trim();
+      const name = String(payload?.name || '').trim();
+      const googleId = String(payload?.sub || '').trim();
+      const emailVerified = payload?.email_verified === true || payload?.email_verified === 'true';
+
+      if (!email || !emailVerified) {
+        res.status(401).json({ success: false, error: 'Verified Google email is required' });
         return;
       }
 
       const userId = googleId ? `usr_google_${googleId.slice(0, 10)}` : `usr_google_${crypto.randomUUID().slice(0, 8)}`;
+      const now = new Date().toISOString();
+      const usersCol = await MongoService.getCollection<MongoUserDoc>('users');
+      let userDoc: MongoUserDoc | null = await usersCol.findOne({ $or: [{ id: userId }, { email }] });
+      if (!userDoc) {
+        const newUserDoc: MongoUserDoc = {
+          id: userId,
+          name: name || email.split('@')[0],
+          email,
+          role: 'user',
+          createdAt: now,
+          updatedAt: now,
+        };
+        await usersCol.insertOne(newUserDoc);
+        userDoc = newUserDoc;
+      }
+
+      const activeUser = userDoc!;
       const user = {
-        id: userId,
-        email,
-        role: 'user' as const,
+        id: activeUser.id,
+        name: activeUser.name,
+        email: activeUser.email,
+        role: (activeUser.role || 'user') as 'user' | 'admin',
       };
       const token = signToken(user);
       res.json({
         success: true,
         token,
         user,
-        message: `Welcome, ${name || email}!`,
+        message: `Welcome, ${user.name || email}!`,
       });
     } catch (error: any) {
       res.status(500).json({ success: false, error: error.message || 'Google authentication failed' });

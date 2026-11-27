@@ -23,7 +23,7 @@ swapRouter.post('/stellar/submit-xdr', SwapController.submitStellarXdr);
 // Stellar Trustline operations
 swapRouter.get('/stellar/trustline-status', SwapController.getStellarTrustlineStatus);
 swapRouter.post('/stellar/prepare-trustline-xdr', SwapController.prepareStellarTrustlineXdr);
-swapRouter.post('/stellar/set-trustline-secret', SwapController.setStellarTrustlineSecret);
+swapRouter.post('/stellar/set-trustline-secret', requireAuth, SwapController.setStellarTrustlineSecret);
 
 // XRPL Trustline operations & claims
 swapRouter.get('/xrpl/trustline-status', SwapController.getXrplTrustlineStatus);
