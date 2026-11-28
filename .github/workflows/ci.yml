@@ -1,0 +1,26 @@
+name: NexusRail CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - run: npm run build:backend
+      - run: npm run build:frontend
+      - name: Run Backend Security & Unit Tests
+        working-directory: backend
+        env:
+          NODE_ENV: test
+          JWT_SECRET: ci-test-jwt-secret-key-at-least-32-chars
+        run: node --import tsx --test test/jwt.test.ts test/crypto-memo.test.ts test/redis-cache.test.ts test/smoke.test.ts test/security-auth.test.ts

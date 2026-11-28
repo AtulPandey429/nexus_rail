@@ -210,19 +210,20 @@ function LoginFormContent() {
         isOpen={isWalletModalOpen}
         initialNetwork={selectedNetwork}
         onClose={() => setIsWalletModalOpen(false)}
-        onConnected={(acc) => {
-          handleSuccess(
-            {
-              id: `usr_${acc.walletName.toLowerCase()}_${acc.address.slice(0, 8)}`,
-              walletAddress: acc.address,
-              xrplAddress: acc.chain === 'xrpl' ? acc.address : undefined,
-              stellarAddress: acc.chain === 'stellar' ? acc.address : undefined,
-              primaryChain: acc.chain,
-              role: 'user',
-              email: `${acc.walletName.toLowerCase()}_${acc.address.slice(-4)}@nexusrail.dev`,
-            },
-            localStorage.getItem('nexus_token') || `token_${acc.walletName.toLowerCase()}_${Date.now()}`
-          );
+        onConnected={async () => {
+          const token = localStorage.getItem('nexus_token');
+          if (!token) return;
+          try {
+            const res = await fetch('/api/v1/auth/me', {
+              headers: { Authorization: `Bearer ${token}` },
+            });
+            const data = await res.json();
+            if (res.ok && data?.success && data?.user) {
+              handleSuccess(data.user, token);
+            }
+          } catch {
+            // Keep unauthenticated state if /auth/me fails
+          }
         }}
       />
 

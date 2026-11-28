@@ -86,7 +86,7 @@ export function SiteHeader() {
     if (pathname.startsWith('/admin') || pathname.startsWith('/profile')) router.push('/');
   };
 
-  const isAdmin = user?.role === 'admin' || Boolean(user?.email && user.email.toLowerCase().includes('admin'));
+  const isAdmin = user?.role === 'admin';
   const filteredNavLinks = NAV_LINKS.filter((link) => !link.adminOnly || isAdmin);
 
   const isLinkActive = (href: string) => {

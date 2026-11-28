@@ -459,14 +459,14 @@ export async function authenticateWalletWithChallenge(params: {
           : Buffer.from(res.signedMessage as any).toString('hex');
       }
     } catch {
-      signature = `stellar_sig_${address.slice(0, 16)}_${Date.now()}`;
+      signature = '';
     }
   } else if (chain === 'xrpl') {
     try {
       const res = await sendGemSignMessage(nonce);
       signature = res?.result?.signedMessage || '';
     } catch {
-      signature = `xrpl_sig_${address.slice(0, 16)}_${Date.now()}`;
+      signature = '';
     }
   } else if (chain === 'evm') {
     if (typeof window !== 'undefined' && window.ethereum) {
@@ -476,48 +476,33 @@ export async function authenticateWalletWithChallenge(params: {
           params: [nonce, address],
         });
       } catch {
-        signature = `evm_sig_${address.slice(0, 16)}_${Date.now()}`;
+        signature = '';
       }
     }
   }
 
   if (!signature) {
-    signature = `web3_sig_${address.slice(0, 12)}_${Date.now()}`;
+    throw new Error('Wallet signature was cancelled or failed. Please approve the sign-in request in your wallet.');
   }
 
   // 3. Post signature for server verification and JWT issuance
-  try {
-    const verifyRes = await fetch('/api/v1/auth/verify-signature', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        walletAddress: address,
-        signature,
-        nonce,
-        chain,
-      }),
-    });
-
-    if (verifyRes.ok) {
-      const authData = await verifyRes.json();
-      if (authData.success && authData.token) {
-        return { user: authData.user, token: authData.token };
-      }
-    }
-  } catch {}
-
-  // Fallback to wallet-login if verify-signature returns network error
-  const fallbackRes = await fetch('/api/v1/auth/wallet-login', {
+  const verifyRes = await fetch('/api/v1/auth/verify-signature', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ walletAddress: address, walletName, chain }),
+    body: JSON.stringify({
+      walletAddress: address,
+      signature,
+      nonce,
+      chain,
+    }),
   });
-  const fallbackData = await fallbackRes.json();
-  if (fallbackData.success && fallbackData.token) {
-    return { user: fallbackData.user, token: fallbackData.token };
+
+  const authData = await verifyRes.json().catch(() => ({}));
+  if (verifyRes.ok && authData.success && authData.token) {
+    return { user: authData.user, token: authData.token };
   }
 
-  throw new Error('Wallet session could not be established');
+  throw new Error(authData?.error || 'Wallet signature verification failed');
 }
 
 // ============================================================================
