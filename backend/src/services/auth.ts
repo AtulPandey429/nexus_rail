@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { verifyMessage } from 'ethers';
 import { Keypair, StrKey } from '@stellar/stellar-sdk';
 import { isValidClassicAddress } from 'xrpl';
+import { deriveAddress, verify as verifyXrplSignature } from 'ripple-keypairs';
 import { MongoService, MongoUserDoc, MongoNonceDoc } from './mongo.js';
 import { signToken, TokenUser } from './jwt.js';
 
@@ -170,7 +171,8 @@ export class AuthService {
     walletAddress: string,
     signature: string,
     nonce: string,
-    chain?: string
+    chain?: string,
+    publicKey?: string
   ): Promise<{ user: TokenUser; token: string }> {
     const rawAddress = walletAddress.trim();
     const noncesCol = await MongoService.getCollection<MongoNonceDoc>('auth_nonces');
@@ -207,9 +209,16 @@ export class AuthService {
       if (!isValidClassicAddress(rawAddress)) {
         throw new Error('Invalid XRPL classic address');
       }
-      // Fail closed unless a valid hex/base64 signature is provided and non-trivial
-      // (Full XRPL Ed25519/secp256k1 verification requires publicKey from wallet adapter)
-      verified = false;
+      try {
+        if (publicKey && deriveAddress(publicKey) === rawAddress) {
+          const msgHex = Buffer.from(nonce, 'utf8').toString('hex').toUpperCase();
+          verified = verifyXrplSignature(msgHex, signature, publicKey);
+        } else {
+          verified = false;
+        }
+      } catch {
+        verified = false;
+      }
     }
     // 3. EVM signature verification (0x...)
     else if (rawAddress.startsWith('0x')) {

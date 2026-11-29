@@ -18,6 +18,7 @@ import {
   getAddress as getGemAddress,
   sendPayment as sendGemPayment,
   signMessage as sendGemSignMessage,
+  getPublicKey as getGemPublicKey,
   setTrustline as sendGemSetTrustline,
 } from '@gemwallet/api';
 
@@ -450,6 +451,7 @@ export async function authenticateWalletWithChallenge(params: {
 
   // 2. Request signature from the wallet extension
   let signature = '';
+  let publicKey = '';
   if (chain === 'stellar') {
     try {
       const res = await signFreighterMessage(nonce);
@@ -463,8 +465,12 @@ export async function authenticateWalletWithChallenge(params: {
     }
   } else if (chain === 'xrpl') {
     try {
-      const res = await sendGemSignMessage(nonce);
+      const [res, pkRes] = await Promise.all([
+        sendGemSignMessage(nonce),
+        getGemPublicKey().catch(() => null),
+      ]);
       signature = res?.result?.signedMessage || '';
+      publicKey = pkRes?.result?.publicKey || '';
     } catch {
       signature = '';
     }
@@ -494,6 +500,7 @@ export async function authenticateWalletWithChallenge(params: {
       signature,
       nonce,
       chain,
+      ...(publicKey ? { publicKey } : {}),
     }),
   });
 

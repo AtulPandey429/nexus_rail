@@ -83,7 +83,8 @@ export class AuthController {
     }
     try {
       const chain = String(req.body?.chain || '').toLowerCase();
-      const result = await AuthService.verifyWallet(parsed.data.walletAddress, parsed.data.signature, parsed.data.nonce, chain);
+      const publicKey = typeof req.body?.publicKey === 'string' ? req.body.publicKey.trim() : undefined;
+      const result = await AuthService.verifyWallet(parsed.data.walletAddress, parsed.data.signature, parsed.data.nonce, chain, publicKey);
       res.json({ success: true, ...result });
     } catch (error) {
       res.status(401).json({ success: false, error: error instanceof Error ? error.message : 'Signature rejected' });
