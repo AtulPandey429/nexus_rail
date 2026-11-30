@@ -199,7 +199,11 @@ export class AuthService {
         } else {
           sigBuf = Buffer.from(signature, 'base64');
         }
-        verified = kp.verify(Buffer.from(nonce), sigBuf);
+        const sep53Digest = crypto
+          .createHash('sha256')
+          .update(`Stellar Signed Message:\n${nonce}`, 'utf8')
+          .digest();
+        verified = kp.verify(sep53Digest, sigBuf) || kp.verify(Buffer.from(nonce, 'utf8'), sigBuf);
       } catch {
         verified = false;
       }
