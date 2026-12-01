@@ -31,6 +31,7 @@ const NAV_LINKS = [
   { href: '/store', label: 'Store' },
   { href: '/orders', label: 'Orders' },
   { href: '/swap', label: 'Swap' },
+  { href: '/faucet', label: 'Faucet' },
   { href: '/admin', label: 'Admin', adminOnly: true },
 ];
 
