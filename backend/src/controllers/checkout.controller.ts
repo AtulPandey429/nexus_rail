@@ -132,7 +132,7 @@ export class CheckoutController {
    * Unified checkout quote across Stellar, XRPL, and NXL rails
    */
   static async getQuote(req: AuthenticatedRequest, res: Response): Promise<void> {
-    const orderId = String(req.params.orderId || '');
+    const orderId = String(req.params.orderId || '').replace(/^#/, '');
     if (!orderId) {
       res.status(400).json({ success: false, error: 'orderId is required' });
       return;
