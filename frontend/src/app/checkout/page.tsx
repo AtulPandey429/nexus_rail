@@ -131,7 +131,8 @@ function CheckoutContent() {
     setQuoteLoading(true);
     setQuoteError('');
     try {
-      const res = await fetch(`/api/v1/checkout/quote/${encodeURIComponent(orderId)}`, {
+      const cleanOrderId = orderId.replace(/^#/, '');
+      const res = await fetch(`/api/v1/checkout/quote/${encodeURIComponent(cleanOrderId)}`, {
         headers: { Authorization: `Bearer ${token}` },
         cache: 'no-store',
       });
