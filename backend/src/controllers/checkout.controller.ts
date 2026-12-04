@@ -132,8 +132,8 @@ export class CheckoutController {
    * Unified checkout quote across Stellar, XRPL, and NXL rails
    */
   static async getQuote(req: AuthenticatedRequest, res: Response): Promise<void> {
-    const orderId = String(req.params.orderId || '').replace(/^#/, '');
-    if (!orderId) {
+    const cleanId = String(req.params.orderId || '').replace(/^#/, '');
+    if (!cleanId) {
       res.status(400).json({ success: false, error: 'orderId is required' });
       return;
     }
@@ -141,7 +141,7 @@ export class CheckoutController {
     try {
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [{ id: cleanId }, { order_number: cleanId }, { order_number: `#${cleanId}` }],
         user_id: req.user!.id,
       });
 
