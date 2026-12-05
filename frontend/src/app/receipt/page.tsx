@@ -220,7 +220,11 @@ function ReceiptContent() {
 
     // 2. Load from localStorage if present
     if (typeof window !== 'undefined') {
-      const stored = localStorage.getItem(`nexus_receipt_${orderId}`);
+      const cleanOrderId = orderId.replace(/^#/, '');
+      const stored =
+        localStorage.getItem(`nexus_receipt_${orderId}`) ||
+        localStorage.getItem(`nexus_receipt_${cleanOrderId}`) ||
+        localStorage.getItem(`nexus_receipt_#${cleanOrderId}`);
       if (stored) {
         try {
           const parsed = JSON.parse(stored);
@@ -245,7 +249,8 @@ function ReceiptContent() {
       try {
         const token = typeof window !== 'undefined' ? localStorage.getItem('nexus_token') : null;
         if (token) {
-          const res = await fetch(`/api/v1/orders/${encodeURIComponent(orderId)}`, {
+          const cleanOrderId = orderId.replace(/^#/, '');
+          const res = await fetch(`/api/v1/orders/${encodeURIComponent(cleanOrderId)}`, {
             headers: { Authorization: `Bearer ${token}` },
           });
           if (res.ok) {
