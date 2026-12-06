@@ -18,7 +18,8 @@ async function proxy(req: NextRequest, context: { params: Promise<{ path: string
     );
   }
   const { path } = await context.params;
-  const target = `${apiServerUrl.replace(/\/$/, '')}/api/v1/${(path || []).join('/')}${req.nextUrl.search}`;
+  const encodedPath = (path || []).map((seg) => encodeURIComponent(seg)).join('/');
+  const target = `${apiServerUrl.replace(/\/$/, '')}/api/v1/${encodedPath}${req.nextUrl.search}`;
   const headers = new Headers();
   req.headers.forEach((value, key) => {
     if (!['host', 'connection', 'content-length', 'origin'].includes(key.toLowerCase())) {
