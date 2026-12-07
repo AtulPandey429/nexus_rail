@@ -15,6 +15,7 @@ import { SorobanService, NEXUS_VAULT_CONTRACT_ID } from '../services/soroban.js'
 import { TreasuryService } from '../services/treasury.service.js';
 import { DualRailTokenService } from '../services/dualRailToken.service.js';
 import { STELLAR_TESTNET, XRPL_TESTNET } from '../utils/constants.js';
+import { OrderSequenceService } from '../services/orderSequence.js';
 
 export class CheckoutController {
   /**
@@ -79,7 +80,10 @@ export class CheckoutController {
       const provider = chainRegistry.getRequiredProvider(chain);
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
         user_id: req.user!.id,
       });
 
@@ -267,7 +271,10 @@ export class CheckoutController {
     try {
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
         user_id: req.user!.id,
       });
 
@@ -329,7 +336,10 @@ export class CheckoutController {
     try {
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
         user_id: req.user!.id,
       });
 
@@ -396,7 +406,10 @@ export class CheckoutController {
       const provider = chainRegistry.getRequiredProvider(chain);
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
         user_id: req.user!.id,
       });
 
@@ -513,7 +526,10 @@ export class CheckoutController {
     try {
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
       });
 
       if (!order) {
@@ -592,7 +608,10 @@ export class CheckoutController {
     try {
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
         user_id: req.user!.id,
       });
 
@@ -675,7 +694,10 @@ export class CheckoutController {
 
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
         user_id: req.user!.id,
       });
       if (!order) {
@@ -733,7 +755,10 @@ export class CheckoutController {
 
       const ordersCol = await MongoService.getCollection<MongoOrderDoc>('orders');
       const order = await ordersCol.findOne({
-        $or: [{ id: orderId }, { order_number: orderId }],
+        $or: [
+          { id: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+          { order_number: { $in: OrderSequenceService.getLookupVariants(orderId) } },
+        ],
         user_id: req.user!.id,
       });
       if (!order) {
