@@ -499,34 +499,8 @@ export class ProductService {
   private static seeded = false;
 
   private static async ensureSeed(): Promise<void> {
-    if (this.seeded) return;
-    try {
-      const col = await MongoService.getCollection<MongoProductDoc>('products');
-      for (const item of DEFAULT_PRODUCTS) {
-        await col.updateOne(
-          { sku: item.sku },
-          { $setOnInsert: item },
-          { upsert: true }
-        );
-        // Backfill live rail allocations onto existing MongoDB rows lacking allocations
-        if (item.allocations) {
-          await col.updateOne(
-            { sku: item.sku, allocations: { $exists: false } },
-            {
-              $set: {
-                is_live_asset: true,
-                allocations: item.allocations,
-                category: item.category,
-                updated_at: new Date().toISOString(),
-              },
-            }
-          );
-        }
-      }
-      this.seeded = true;
-    } catch (err: any) {
-      console.warn('⚠️ [MongoDB Catalog Seed Warning]:', err.message);
-    }
+    // Catalog is managed strictly via MongoDB `products` collection (no hardcoded runtime seeding).
+    this.seeded = true;
   }
 
   private static async getLiveMarketInputs(forceRefresh = false): Promise<{
